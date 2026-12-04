@@ -1,0 +1,12 @@
+# TikTok Research API (using REST API directly)
+requests>=2.31.0
+
+# Data processing
+pandas>=2.0.0
+pyarrow>=14.0  # parquet files (T-13 deletion script)
+
+# Additional utilities
+python-dateutil
+
+# HashiCorp Vault client
+hvac>=1.0.0

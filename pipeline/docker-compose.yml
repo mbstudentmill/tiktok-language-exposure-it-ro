@@ -1,0 +1,164 @@
+# TikTok Research API extraction - 2026 run
+#
+# Needs a running HashiCorp Vault that holds the API keys, reachable on the Docker network named in VAULT_NETWORK
+# (set VAULT_TOKEN and VAULT_NETWORK in .env; see env.example).
+#
+#   docker compose build                 # build the image
+#   docker compose up extractor          # run the extraction (stops on its own)
+#   docker compose run --rm validator    # audit the latest run
+name: tiktok-extraction-2026
+
+x-data-volumes: &data-volumes
+  - "${RESTRICTED_DATA_DIR}/raw/2026:/app/data"
+  - ./logs:/app/logs
+
+services:
+  extractor:
+    build: .
+    image: tiktok-extractor-2026
+    container_name: tiktok_extraction_2026
+    volumes: *data-volumes
+    environment:
+      - PYTHONUNBUFFERED=1
+      - VAULT_ADDR=http://vault:8200
+      - VAULT_TOKEN=${VAULT_TOKEN}  # from your own Vault
+      - VAULT_SECRET_PATH=secret/data/tiktok
+    restart: "no"  # 2026 CHANGE: was unless-stopped, which re-ran the extraction after it finished
+    user: "1000:1000"
+    networks:
+      - vault-network
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+
+  validator:
+    image: tiktok-extractor-2026
+    profiles: ["validate"]
+    command: ["python", "validate_extraction.py"]
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/raw/2026:/app/data:ro"
+      - ./logs:/app/logs
+    network_mode: none  # the auditor never talks to the internet
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+
+  probe:  # T-03 API tests - run by the student only. Capped requests, aggregates only, data read-only.
+    image: tiktok-extractor-2026
+    profiles: ["probe"]
+    command: ["python", "api_probe.py"]
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/raw/2026:/app/data:ro"
+      - "${RESTRICTED_DATA_DIR}/raw/2025_pilot:/app/pilot:ro"
+      - ./logs:/app/logs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - VAULT_ADDR=http://vault:8200
+      - VAULT_TOKEN=${VAULT_TOKEN}  # from your own Vault
+      - VAULT_SECRET_PATH=secret/data/tiktok
+      - PROBE_MAX_REQUESTS=${PROBE_MAX_REQUESTS:-20}
+      - PROBE_MODE=${PROBE_MODE:-full}  # lag = lag test + 3 untested pilot windows
+    restart: "no"
+    user: "1000:1000"
+    networks:
+      - vault-network
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+
+  cleanup:  # T-13 TikTok Terms deletion - run by the student only. No network. Dry run unless --apply.
+    image: tiktok-extractor-2026
+    profiles: ["cleanup"]
+    command: ["python", "delete_unavailable.py"]
+    volumes:
+      - "${RESTRICTED_DATA_DIR}:/app/restricted"
+      - ./logs:/app/logs:ro
+      - ./compliance:/app/compliance
+    network_mode: none  # never talks to the internet (no API, no Vault)
+    restart: "no"
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+
+  daily:  # T-05/T-11 daily panel pull - run by the student only, once a day after 00:00 UTC (D-010, D-044)
+    image: tiktok-extractor-2026
+    profiles: ["daily"]
+    command: ["python", "daily_pull.py"]
+    volumes: *data-volumes
+    environment:
+      - PYTHONUNBUFFERED=1
+      - VAULT_ADDR=http://vault:8200
+      - VAULT_TOKEN=${VAULT_TOKEN}  # from your own Vault
+      - VAULT_SECRET_PATH=secret/data/tiktok
+      - LAG_DAYS=9          # measured 29 Sep: newest searchable posting day = today - 9 (D-054)
+      - NEW_PER_REGION=800  # new videos per region per day (steady-state check in the log)
+      - TRACK_DAYS=31       # D-015; 31 so that age 30 days is bracketed (methods review)
+      - PANEL_END=20261203  # last tracking day (D-053)
+      - DISCOVERY_START=20260920  # first posting day to discover (29 Sep - 9, D-054); missed days are caught up
+      - DISCOVERY_END=20261203    # last run day with discovery (D-053)
+    restart: "no"
+    user: "1000:1000"
+    networks:
+      - vault-network
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+
+  backtrack:  # D-070 backtracking by ID (S4 older posting days) - student only, AFTER the daily, BEFORE the random fill
+    image: tiktok-extractor-2026
+    profiles: ["backtrack"]
+    command: ["python", "backtrack_pull.py"]
+    volumes: *data-volumes
+    environment:
+      - PYTHONUNBUFFERED=1
+      - VAULT_ADDR=http://vault:8200
+      - VAULT_TOKEN=${VAULT_TOKEN}  # from your own Vault
+      - VAULT_SECRET_PATH=secret/data/tiktok
+      - TRACK_DAYS=31     # same age range as the panel
+      - RESERVE=${RESERVE:-20}
+      - MAX_REQUESTS=${MAX_REQUESTS:-250}
+    restart: "no"
+    user: "1000:1000"
+    networks:
+      - vault-network
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+
+  snapshot:  # T-34 one-off random snapshots with spare quota - student only, AFTER the daily pull (D-056)
+    image: tiktok-extractor-2026
+    profiles: ["snapshot"]
+    command: ["python", "snapshot_pull.py"]
+    volumes: *data-volumes
+    environment:
+      - PYTHONUNBUFFERED=1
+      - VAULT_ADDR=http://vault:8200
+      - VAULT_TOKEN=${VAULT_TOKEN}  # from your own Vault
+      - VAULT_SECRET_PATH=secret/data/tiktok
+      - SNAPSHOT_PLAN=${SNAPSHOT_PLAN:-pretest}   # pretest | day1 | day2 | bf_extra | day3 | day4 | day5 | day6 | day7 | day8 | fill_YYYYMMDD
+    restart: "no"
+    user: "1000:1000"
+    networks:
+      - vault-network
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+
+networks:
+  vault-network:
+    external: true
+    name: ${VAULT_NETWORK:-vault-network}

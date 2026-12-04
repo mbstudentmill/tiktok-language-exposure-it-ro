@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints
+.env
+*.env
+*.csv
+*.xlsx
+*.parquet
+*.jsonl
+*.feather
+*.pkl
+*.numbers
+data/
+restricted_data/

@@ -1,0 +1,131 @@
+# S6 sampler: reads the panel read-only, writes the tracker to restricted_data/derived/s6 (row level) and
+# an aggregate summary to analysis/2026/outputs. No network. Run by the researcher.
+services:
+  s6:
+    build:
+      context: ..
+      dockerfile: s6/Dockerfile
+    image: s6-sampler-2026
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/raw/2026:/data:ro"
+      - "${RESTRICTED_DATA_DIR}/derived/s6:/derived"
+      - ../outputs:/out
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  langid:
+    build:
+      context: .
+      dockerfile: Dockerfile.langid
+    image: langid-eval-2026
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/derived/s6:/derived"
+      - ../outputs:/out
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  langid-test:
+    image: langid-eval-2026
+    entrypoint: ["python", "test_evaluate_language_id.py"]
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  # descriptive language gap + diagnostics (D-091): reads the panel read-only and the S6 files; aggregate output only
+  gap:
+    image: langid-eval-2026
+    entrypoint: ["python", "language_gap.py"]
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/raw/2026:/data:ro"
+      - "${RESTRICTED_DATA_DIR}/derived/s6:/derived"
+      - ../outputs:/out
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  gap-test:
+    image: langid-eval-2026
+    entrypoint: ["python", "test_language_gap.py"]
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  # RQ2 seasonal comparison on the snapshots (D-092): reads the snapshots read-only and the S6 files; aggregate output only
+  s3:
+    image: langid-eval-2026
+    entrypoint: ["python", "language_s3.py"]
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/raw/2026:/data:ro"
+      - "${RESTRICTED_DATA_DIR}/derived/s6:/derived"
+      - ../outputs:/out
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  s3-test:
+    image: langid-eval-2026
+    entrypoint: ["python", "test_language_s3.py"]
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  # exploratory catalogue (D-094): step 0 feature table (row level, restricted only) and wave 1 (aggregate output only)
+  explore-features:
+    image: langid-eval-2026
+    entrypoint: ["python", "explore_features.py"]
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/raw/2026:/data:ro"
+      - "${RESTRICTED_DATA_DIR}/derived/s6:/derived"
+      - ../outputs:/out
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  # snapshot totals (counts only) for the dissertation's dataset sentence
+  snapshot-counts:
+    image: langid-eval-2026
+    entrypoint: ["python", "snapshot_counts.py"]
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/raw/2026:/data:ro"
+      - ../outputs:/out
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  explore-w1:
+    image: langid-eval-2026
+    entrypoint: ["python", "explore_wave1.py"]
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/raw/2026:/data:ro"
+      - "${RESTRICTED_DATA_DIR}/derived/s6:/derived"
+      - ../outputs:/out
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  explore-test:
+    image: langid-eval-2026
+    entrypoint: ["python", "test_explore.py"]
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  explore-w2:
+    image: langid-eval-2026
+    entrypoint: ["python", "explore_wave2.py"]
+    volumes:
+      - "${RESTRICTED_DATA_DIR}/raw/2026:/data:ro"
+      - "${RESTRICTED_DATA_DIR}/derived/s6:/derived"
+      - ../outputs:/out
+    network_mode: none
+    cap_drop:
+      - ALL
+
+  explore-test2:
+    image: langid-eval-2026
+    entrypoint: ["python", "test_explore2.py"]
+    network_mode: none
+    cap_drop:
+      - ALL

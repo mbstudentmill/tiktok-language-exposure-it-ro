@@ -1,0 +1,10 @@
+# Language-identification evaluation: Lingua, langid.py, fastText lid.176, char n-gram logistic regression.
+# Build context = analysis/2026/s6. The fastText model is downloaded at build time; the container runs without network.
+FROM python:3.11-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN pip install --no-cache-dir "numpy<2" "pandas==2.2.3" "scikit-learn==1.5.2" "langid==1.1.6" \
+        "fasttext-wheel==0.9.2" "lingua-language-detector==2.0.2"
+RUN mkdir /models && python -c "import urllib.request; urllib.request.urlretrieve('https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin', '/models/lid.176.bin')"
+COPY evaluate_language_id.py test_evaluate_language_id.py language_gap.py test_language_gap.py language_s3.py test_language_s3.py periods.py split_days.txt explore_features.py explore_wave1.py test_explore.py explore_wave2.py test_explore2.py ./
+ENTRYPOINT ["python", "evaluate_language_id.py"]
