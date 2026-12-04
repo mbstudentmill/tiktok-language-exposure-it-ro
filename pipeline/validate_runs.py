@@ -9,7 +9,7 @@ the files on disk with the run summaries and request logs that daily_pull.py and
   daily run     daily/run_<RUN_ID>/tracking.csv + discovery.csv vs summary_daily_<RUN_ID>.json,
                 and panel/registry.csv (every video of the run is in the registry; latest run: totals and status)
   backtrack run backtrack/run_<RUN_ID>/tracking.csv (+ attempted.csv from 7 Oct) vs summary_backtrack_<RUN_ID>.json and
-                requests_backtrack_<RUN_ID>.jsonl (D-070; review 7 Oct finding 9)
+                requests_backtrack_<RUN_ID>.jsonl (D-070)
 
 Writes per run, to LOG_DIR:  validation_<RUN_ID>.json and validation_<RUN_ID>.md, plus validation_runs_<NOW>.md
 (one line per run). Never prints or writes video IDs, usernames or captions – only counts.

@@ -1,7 +1,7 @@
 """
 Offline test of daily_pull.py v2 against a simulated TikTok API (no network, no Vault, no real data).
 Run from pipeline/:  python3 tests/test_daily_pull.py
-Covers the independent review's scenarios: quota stop during discovery, same-day rerun, paged tracking answers,
+Covers these scenarios: quota stop during discovery, same-day rerun, paged tracking answers,
 a small region pool with rising duplicates, a missed run day (catch-up), a mass outage, the late-start guard.
 """
 import importlib

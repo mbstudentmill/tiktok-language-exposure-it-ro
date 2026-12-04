@@ -3,7 +3,7 @@
 The hand labels are the **answer key** for the language-identification models (RQ3). Every model is scored against them,
 and the main analysis only trusts a language cell whose models reach recall ≥ 0.80 on these labels (ANALYSIS_SCENARIOS v3).
 
-## 1. Make the tracker (once, ~10 min, own terminal)
+## 1. Make the tracker (once, ~10 min)
 ```bash
 mkdir -p "<restricted data folder>/derived/s6"
 cd "<project folder>/analysis/2026/s6"

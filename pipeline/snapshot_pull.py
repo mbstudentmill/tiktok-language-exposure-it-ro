@@ -1,6 +1,6 @@
 """
 One-off random snapshots with spare quota (T-34; docs/design/ANALYSIS_SCENARIOS.md v2 / v2.1; D-056, D-057, D-058).
-RUN BY THE STUDENT ONLY, by hand, AFTER the daily pull (D-044). Keys from Vault like fetch_videos.py.
+Run manually by the researcher, AFTER the daily pull (D-044). Keys from Vault like fetch_videos.py.
 Never writes to the panel registry.
 
 Plans (env SNAPSHOT_PLAN):
@@ -220,7 +220,7 @@ def day5():
 
 def day6_groups():
     """4 Oct 2026 spare quota (D-066, under the D-064 rule): 471 requests in priority order, deliberately below the budget
-    (3 Oct review: each random draw costs 2-3 requests more in 30-day refreshes). Run after the day5 tail. Draw number =
+    (each random draw costs 2-3 requests more in 30-day refreshes). Run after the day5 tail. Draw number =
     last existing draw + 1 on every region-day; RO 17 Dec 2025 and RO 27 Sep 2025 had one empty draw, so they get draw 6."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
         return [(name, r, d, draw) for r in regions for d in days(a, b) if (r, d) not in skip and d not in skip]
@@ -251,7 +251,7 @@ def day6():
 
 
 def day7():
-    """5 Oct 2026 fallback (D-067, review 4 Oct "B-minimal"): S4 draw 6 only (45), adds little refresh load. 4 Sep left out
+    """5 Oct 2026 fallback (D-067): S4 draw 6 only (45), adds little refresh load. 4 Sep left out
     (past the panel's 31-day age range on 5 Oct). Used only if the by-ID work (T-37) is not approved and tested in time."""
     return [("S4_SEP2026_X", r, d, 6) for r in REGIONS for d in days("2026-09-05", "2026-09-19")]
 
@@ -337,7 +337,7 @@ def fill_20261007():
 
 
 def fill_20261008():
-    """8 Oct 2026 fill (pull day 11, D-075 – student: use the full quota): draw 7 for the Christmas blocks, all at draw 6. Written to
+    """8 Oct 2026 fill (pull day 11, D-075): draw 7 for the Christmas blocks, all at draw 6. Written to
     534 tasks, longer than the ~411 budget on purpose (stops at the budget, resumable). No S4, no Easter (draw 6 complete 8 Oct)."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
         return [(name, r, d, draw) for r in regions for d in days(a, b) if (r, d) not in skip and d not in skip]
@@ -364,7 +364,7 @@ def fill_20261008():
 
 
 def fill_20261009():
-    """9 Oct 2026 fill (pull day 12, D-076 – student: use the full quota as on 8 Oct): runs after the fill_20261008 tail. Draw 7 for the
+    """9 Oct 2026 fill (pull day 12, D-076): runs after the fill_20261008 tail. Draw 7 for the
     blocks fill_20261008 does not cover: Christmas Post30 (180) → Easter (360). 540 tasks, stops at the budget, resumable."""
     def extra(name, a, b, draw, regions=REGIONS):
         return [(name, r, d, draw) for r in regions for d in days(a, b)]
@@ -440,7 +440,7 @@ def fill_20261012():
 
 
 def fill_20261013():
-    """13 Oct 2026 fill (pull day 16, quality review day 15): runs after the fill_20261012 tail. Draw 8 on the D-061 secondary family, all at draw 7:
+    """13 Oct 2026 fill (pull day 16): runs after the fill_20261012 tail. Draw 8 on the D-061 secondary family, all at draw 7:
     1. Christmas Pre60 outside the sub-windows (111) + sub-window days (66), 2. Christmas Post30 (180), 3. Easter Pre30/Post30 (360; RO 2026 Orthodox).
     717 tasks, longer than the ~340 budget on purpose (stops at the budget, resumable). No S4, no Easter Pre60 (no D-061 role yet)."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
@@ -462,7 +462,7 @@ def fill_20261013():
     return out
 
 def fill_20261014():
-    """14 Oct 2026 fill (pull day 17, quality review day 16): runs after the fill_20261013 tail with the ~60 spare. Draw 9 on the D-061 secondary family,
+    """14 Oct 2026 fill (pull day 17): runs after the fill_20261013 tail with the ~60 spare. Draw 9 on the D-061 secondary family,
     same cells as fill_20261013 (Christmas Pre60 + sub-windows 177, Post30 180, Easter Pre30/Post30 360). Primary draw 10 waits for T-38 (D-081).
     717 tasks, longer than the budget on purpose (stops at the budget, resumable). No S4, no Easter Pre60."""
     rng, out, plan = random.Random(20261014), [], [(b, r, d, 9) for b, r, d, _ in fill_20261013()]
@@ -635,7 +635,7 @@ def main():
         y = pretest_yields()
         if y and y["2025"] and y["2024"] < YIELD_STOP_RATIO * y["2025"]:
             log.warning(f"2024 yield {y['2024']:.0f}/request < {YIELD_STOP_RATIO:.0%} of 2025 ({y['2025']:.0f}): "
-                        "Christmas 2024 block SKIPPED (review rule)")
+                        "Christmas 2024 block SKIPPED (pre-set rule)")
             tasks = [t for t in tasks if not t[0].startswith("XMAS2024")]
     os.makedirs(RUN_DIR, exist_ok=True)
     done = set(json.load(open(PROGRESS))) if os.path.exists(PROGRESS) else set()

@@ -46,7 +46,7 @@ services:
     cap_drop:
       - ALL
 
-  probe:  # T-03 API tests - run by the student only. Capped requests, aggregates only, data read-only.
+  probe:  # T-03 API tests - run manually by the researcher. Capped requests, aggregates only, data read-only.
     image: tiktok-extractor-2026
     profiles: ["probe"]
     command: ["python", "api_probe.py"]
@@ -71,7 +71,7 @@ services:
     cap_drop:
       - ALL
 
-  cleanup:  # T-13 TikTok Terms deletion - run by the student only. No network. Dry run unless --apply.
+  cleanup:  # T-13 TikTok Terms deletion - run manually by the researcher. No network. Dry run unless --apply.
     image: tiktok-extractor-2026
     profiles: ["cleanup"]
     command: ["python", "delete_unavailable.py"]
@@ -88,7 +88,7 @@ services:
     cap_drop:
       - ALL
 
-  daily:  # T-05/T-11 daily panel pull - run by the student only, once a day after 00:00 UTC (D-010, D-044)
+  daily:  # T-05/T-11 daily panel pull - run manually by the researcher, once a day after 00:00 UTC (D-010, D-044)
     image: tiktok-extractor-2026
     profiles: ["daily"]
     command: ["python", "daily_pull.py"]
@@ -100,7 +100,7 @@ services:
       - VAULT_SECRET_PATH=secret/data/tiktok
       - LAG_DAYS=9          # measured 29 Sep: newest searchable posting day = today - 9 (D-054)
       - NEW_PER_REGION=800  # new videos per region per day (steady-state check in the log)
-      - TRACK_DAYS=31       # D-015; 31 so that age 30 days is bracketed (methods review)
+      - TRACK_DAYS=31       # D-015; 31 so that age 30 days is bracketed
       - PANEL_END=20261203  # last tracking day (D-053)
       - DISCOVERY_START=20260920  # first posting day to discover (29 Sep - 9, D-054); missed days are caught up
       - DISCOVERY_END=20261203    # last run day with discovery (D-053)
@@ -114,7 +114,7 @@ services:
     cap_drop:
       - ALL
 
-  backtrack:  # D-070 backtracking by ID (S4 older posting days) - student only, AFTER the daily, BEFORE the random fill
+  backtrack:  # D-070 backtracking by ID (S4 older posting days) - run manually, AFTER the daily, BEFORE the random fill
     image: tiktok-extractor-2026
     profiles: ["backtrack"]
     command: ["python", "backtrack_pull.py"]
@@ -137,7 +137,7 @@ services:
     cap_drop:
       - ALL
 
-  snapshot:  # T-34 one-off random snapshots with spare quota - student only, AFTER the daily pull (D-056)
+  snapshot:  # T-34 one-off random snapshots with spare quota - run manually, AFTER the daily pull (D-056)
     image: tiktok-extractor-2026
     profiles: ["snapshot"]
     command: ["python", "snapshot_pull.py"]

@@ -1,6 +1,6 @@
 """
-Daily panel pull (T-05 / T-11), version 2 after the independent methods review (2026-09-29).
-RUN BY THE STUDENT ONLY, by hand, once per day after the 00:00 UTC quota reset (D-010, D-044).
+Daily panel pull (T-05 / T-11), version 2 (2026-09-29).
+Run manually by the researcher, once per day after the 00:00 UTC quota reset (D-010, D-044).
 Keys come from Vault exactly like fetch_videos.py.
 
 One run (decisions D-011, D-013–D-016, D-019, D-020, D-023, D-024, D-026, D-028, D-039–D-042):

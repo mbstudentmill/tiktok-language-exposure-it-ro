@@ -1,6 +1,6 @@
 """
 Backtracking by ID (D-070, extends T-37): re-measure the S4 snapshot videos (older posting days) once per UTC day, by
-`video_id IN`, exactly like the daily panel's tracking. RUN BY THE STUDENT ONLY, after the daily pull, before the random fill.
+`video_id IN`, exactly like the daily panel's tracking. Run manually by the researcher, after the daily pull, before the random fill.
 
 - IDs come from the S4 snapshot files already on disk (snapshots/*/run_*/S4_SEP2026*.csv; only id, query_region, query_day
   are read), de-duplicated, posting days BT_FROM..BT_TO, and only while the video is at most TRACK_DAYS old.
@@ -9,7 +9,7 @@ Backtracking by ID (D-070, extends T-37): re-measure the S4 snapshot videos (old
 - Gate: after the first GATE_CHUNKS chunks, stop if fewer than GATE_MIN of the requested IDs came back.
 - Budget: today's quota minus everything already logged today, minus SAFETY_MARGIN and RESERVE, capped at MAX_REQUESTS.
 - Writes NEW files only: backtrack/run_<RUN_ID>/tracking.csv (rows returned) and attempted.csv (id, region, create_date, returned 0/1
-  for every ID asked for – the cohort record, review 6 Oct finding 3). Never touches the panel registry, the snapshot files or any
+  for every ID asked for – the cohort record). Never touches the panel registry, the snapshot files or any
   other file; deletes nothing. No missing/suspect marking: counts by region × posting day and an outage flag in the summary.
 Logs (aggregates only): backtrack_<RUN_ID>.log, requests_backtrack_<RUN_ID>.jsonl, summary_backtrack_<RUN_ID>.json
 """

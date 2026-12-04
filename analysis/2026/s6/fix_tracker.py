@@ -1,6 +1,6 @@
 """Clean the hand-labelled tracker exported from a spreadsheet program (T-48, D-088). Prints IDs and counts only.
 
-Run (student, own terminal):
+Run:
   python3 fix_tracker.py "<path to the exported labelled CSV>"
 What it does:
   - reads the export by column position (header names may have been changed in the spreadsheet)

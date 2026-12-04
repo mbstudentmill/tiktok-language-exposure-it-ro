@@ -2,7 +2,7 @@
 TikTok Terms deletion (T-13, D-030, D-043): remove pilot videos that are no longer available,
 in EVERY copy under restricted_data/, while keeping a compliance record.
 
-RUN BY THE STUDENT ONLY, in their own terminal, inside Docker with no network access.
+Run manually by the researcher, inside Docker with no network access.
 Default is a DRY RUN (nothing changed). Add --apply to delete.
 
 Which videos: the pilot videos not seen in a later collection run AND not returned when looked up by ID

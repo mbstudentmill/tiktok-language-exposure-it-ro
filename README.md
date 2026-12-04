@@ -51,7 +51,7 @@ used only inside the analysis containers (to group standard errors by creator) a
 reported in aggregate only.
 
 ## Declaration on the use of AI tools
-In line with the module brief, which permits the use of AI as the artefact, AI coding assistants were used in developing the software artefact. I take responsibility for all research decisions, the data collection, the hand-labelling of 450 videos (495 labels, including 45 repeats to check consistency) and the interpretation of the results; analysis choices and protocol deviations are recorded in the project's decision log and run journal (available on request, with the 1–2 December annotation sessions written up afterwards rather than logged day by day). The text of this dissertation is my own work.
+In line with the module brief, which permits the use of AI as the artefact, AI coding assistants were used in developing the software artefact. I take responsibility for all research decisions, the data collection, the hand-labelling of 450 videos (495 labels, including 45 repeats to check consistency), the interpretation of the results, and all protocol deviations documented in Section 3.4 and Appendix A of the dissertation. The text of this dissertation is my own work.
 
 ## Licence
 All rights reserved – see `LICENSE`.

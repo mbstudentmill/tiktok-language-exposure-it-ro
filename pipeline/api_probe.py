@@ -1,6 +1,6 @@
 """
 API probe (T-03): answers the open technical questions before the daily pull is designed.
-RUN BY THE STUDENT ONLY, by hand, in their own terminal.
+Run manually by the researcher.
 Keys come from Vault exactly like fetch_videos.py. Hard cap of PROBE_MAX_REQUESTS requests.
 Prints and saves AGGREGATES ONLY (counts, hours, true/false): never captions, usernames or video IDs.
 

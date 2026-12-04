@@ -14,7 +14,7 @@ Two windows are reported because the freeze moved from the 16 Nov run to the 18 
   cut    = posting days whose age-X bracket could be complete at the last run (d + X + 1 <= last run day)
 
 Output: logs/eligibility_<UTC>.md and .json (aggregates only).
-Run (student): docker compose build && docker compose run --rm validator python count_eligibility.py
+Run: docker compose build && docker compose run --rm validator python count_eligibility.py
 """
 import glob
 import json
