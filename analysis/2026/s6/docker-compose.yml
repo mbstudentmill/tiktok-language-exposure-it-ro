@@ -88,6 +88,7 @@ services:
     image: langid-eval-2026
     entrypoint: ["python", "snapshot_counts.py"]
     volumes:
+      - ./snapshot_counts.py:/app/snapshot_counts.py:ro
       - "${RESTRICTED_DATA_DIR}/raw/2026:/data:ro"
       - ../outputs:/out
     network_mode: none

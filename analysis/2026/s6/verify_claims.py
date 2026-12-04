@@ -60,6 +60,9 @@ def main():
     for mk in ("IT", "RO"):
         r = md_row(os.path.join(OUT, "language_id_explore_w2_20261203T191543Z.md"), f"| X1 | {mk} |")
         print(f"   {mk}: {r[3]} (95% CI {r[4]}), n {r[6]}")
+    sc = os.path.join(OUT, "snapshot_counts_20261204T014111Z.md")
+    print("== Snapshot totals (snapshot_counts_20261204T014111Z.md): " + "; ".join(f"{r[0]} {r[1]}" for r in
+          ([c.strip() for c in l.strip().strip("|").split("|")] for l in open(sc, encoding="utf-8") if l.startswith("| ") and not l.startswith("| Step"))))
     halves = [os.path.join(OUT, f) for f in ("language_id_explore_w1_discovery_20261203T192100Z.md", "language_id_explore_w1_validation_20261203T192112Z.md")]
     rows = [int(re.search(r"Rows used: ([\d,]+)", open(p, encoding="utf-8").read()).group(1).replace(",", "")) for p in halves]
     print(f"== Christmas/Easter snapshot videos: discovery {rows[0]:,} + held-out {rows[1]:,} = {sum(rows):,} (rows used, wave 1)")
@@ -94,7 +97,7 @@ def main():
     h = h[h["pred"].isin(["en", "it", "ro"])]
     early = h["band"].eq("00–05") if "band" in h else h["local_hour"].between(0, 5)     # shared copy: hours grouped into bands
     night = h[early].groupby(["region", "pred"])["n"].sum() / h.groupby(["region", "pred"])["n"].sum()
-    print("== Posting 0–5h local time: " + ", ".join(f"{k[0]} {k[1]} {v:.1%}" for k, v in night.items() if k[0] in ("IT", "RO")))
+    print("== Posting 0–5h local time: " + ", ".join(f"{k[0]} {k[1]} {v:.1%}" for k, v in night.items() if k in (("IT", "en"), ("IT", "it"), ("RO", "en"), ("RO", "ro"))))
     d = pd.read_csv(os.path.join(EXP, "w2_diacritics_20261203T191543Z.csv"))
     print("== Romanian recall by diacritics: " + ", ".join(f"{r.dia} {r.recall_unweighted:.2f} (n {int(r.n)})" for r in d.itertuples()))
     ev = os.path.join(OUT, "language_id_evaluate_20261203T172430Z.md")
