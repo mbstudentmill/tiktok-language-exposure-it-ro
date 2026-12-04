@@ -1,5 +1,5 @@
 """
-One-off random snapshots with spare quota (T-34; docs/design/ANALYSIS_SCENARIOS.md v2 / v2.1; D-056, D-057, D-058).
+One-off random snapshots with the remaining daily quota (T-34; D-056, D-057, D-058).
 Run manually by the researcher, AFTER the daily pull (D-044). Keys from Vault like fetch_videos.py.
 Never writes to the panel registry.
 
@@ -8,10 +8,10 @@ Plans (env SNAPSHOT_PLAN):
   day2  = Christmas 2024 (474, skipped if the pre-test showed a much lower 2024 yield) + Easter 2025 (180) + lag monitor (6)
   pretest = only the 12-request pre-test
   bf_extra = 66 balanced extra draws (Mon–Sun windows, D-060): early Nov 2024/2025 (RO eMAG BF) + start of IT Amazon BF week, all 3 markets
-  day3 = 1 Oct spare quota (D-063): re-test empty draws, baseline draws 2+3, Pre60/Post30 draw 2
-  day4 = 2 Oct spare quota (D-064, 846 requests, priority order): Pre30 draw 3, S4 draw 3, baseline draw 4, Easter draw 2,
+  day3 = 1 Oct remaining daily quota (D-063): re-test empty draws, baseline draws 2+3, Pre60/Post30 draw 2
+  day4 = 2 Oct remaining daily quota (D-064, 846 requests, priority order): Pre30 draw 3, S4 draw 3, baseline draw 4, Easter draw 2,
          Black Friday core draw 4, D-060 sub-window days draw 3, lag monitor
-  day5 = 3 Oct spare quota (D-065, 949 requests, priority order, stops at the budget): S4 draw 4, Pre60 draw 3, Post30 draw 3,
+  day5 = 3 Oct remaining daily quota (D-065, 949 requests, priority order, stops at the budget): S4 draw 4, Pre60 draw 3, Post30 draw 3,
          Pre30 draw 4, Easter draw 3, D-060 sub-window days draw 4, Black Friday core draw 5
 Each task = one `is_random` request (max_count 100, no pagination) for one region × posting day × draw number.
 Tasks are interleaved round-robin in a fixed seeded order, so a partial run stays balanced. The run is resumable: finished tasks
@@ -122,14 +122,14 @@ def lag_monitor():
 
 def bf_extra():
     """Balanced extra draws (all 3 markets, both years): early November (Romania's eMAG Black Friday: 8 Nov 2024, 7 Nov 2025)
-    and the start of Italy's Amazon Black Friday week before the core (EVENT_DATES.md). Draw number 2 (the first draw already
+    and the start of Italy's Amazon Black Friday week before the core. Draw number 2 (the first draw already
     exists in XMAS<year>_PRE60), so rows are distinguishable; analysis de-duplicates and weights per region-day."""
     return (block("XMAS2024_EARLYNOV_X", "2024-11-04", "2024-11-10", 1) + block("XMAS2025_EARLYNOV_X", "2025-11-03", "2025-11-09", 1) +
             block("XMAS2024_AMZSTART_X", "2024-11-21", "2024-11-24", 1) + block("XMAS2025_AMZSTART_X", "2025-11-20", "2025-11-23", 1))
 
 
 def day3():
-    """1 Oct 2026 spare quota (D-063): re-test empty draws first, then extra draws so blocks are more balanced.
+    """1 Oct 2026 remaining daily quota (D-063): re-test empty draws first, then extra draws so blocks are more balanced.
     Draw numbers continue after the existing draws, so (block family, query_region, query_day, draw_no) never clashes."""
     def extra(name, a, b, first_draw, n, skip=()):
         return [(name, r, d, first_draw + k) for r in REGIONS for d in days(a, b) if d not in skip for k in range(n)]
@@ -142,7 +142,7 @@ def day3():
 
 
 def day4_groups():
-    """2 Oct 2026 spare quota (D-064): extra draws in priority order (first group = most valuable). Draw numbers continue after
+    """2 Oct 2026 remaining daily quota (D-064): extra draws in priority order (first group = most valuable). Draw numbers continue after
     the existing draws of the same block family. Skipped: RO 17 Dec 2025 (draw 3 exists as a re-test) and 26 Nov 2024
     (confirmed archive gap, draw 4 exists as a re-test)."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
@@ -179,7 +179,7 @@ def day4():
 
 
 def day5_groups():
-    """3 Oct 2026 spare quota (D-065, under the D-064 rule): 949 requests in priority order; longer than the expected budget on
+    """3 Oct 2026 remaining daily quota (D-065, under the D-064 rule): 949 requests in priority order; longer than the expected budget on
     purpose – the run stops cleanly when the budget is used up and the lowest-priority tail is left (resumable). Draw number =
     last existing draw + 1 on every region-day. No lag monitor (lags 9–11 are already probed by the daily pull)."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
@@ -219,7 +219,7 @@ def day5():
 
 
 def day6_groups():
-    """4 Oct 2026 spare quota (D-066, under the D-064 rule): 471 requests in priority order, deliberately below the budget
+    """4 Oct 2026 remaining daily quota (D-066, under the D-064 rule): 471 requests in priority order, deliberately below the budget
     (each random draw costs 2-3 requests more in 30-day refreshes). Run after the day5 tail. Draw number =
     last existing draw + 1 on every region-day; RO 17 Dec 2025 and RO 27 Sep 2025 had one empty draw, so they get draw 6."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
@@ -257,7 +257,7 @@ def day7():
 
 
 def day8_groups():
-    """5 Oct 2026 evening fill (D-068, D-064 rule: spare quota used in full): longer than the budget on purpose – the run stops
+    """5 Oct 2026 fill (D-068, D-064 rule: remaining daily quota used in full): longer than the budget by design – the run stops
     cleanly at the budget and the tail is resumable. Lowest-draw blocks first. Draw number = last existing draw + 1."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
         return [(name, r, d, draw) for r in regions for d in days(a, b) if (r, d) not in skip and d not in skip]
@@ -292,8 +292,8 @@ def day8():
 
 
 def fill_20261006():
-    """6 Oct 2026 evening fill (pull day 9, D-071): plans are named by date from now on. Lowest-draw blocks first, written longer
-    than the budget (~378) on purpose – stops cleanly at the budget, resumable. No S4 blocks (they feed the backtrack, D-070)."""
+    """6 Oct 2026 fill (D-071): plans are named by date from now on. Lowest-draw blocks first, written longer
+    than the budget (~378) by design – stops cleanly at the budget, resumable. No S4 blocks (they feed the backtrack, D-070)."""
     def extra(name, a, b, draw, regions=REGIONS):
         return [(name, r, d, draw) for r in regions for d in days(a, b)]
     groups = [
@@ -312,8 +312,8 @@ def fill_20261006():
 
 
 def fill_20261007():
-    """7 Oct 2026 fill (pull day 10, D-071/D-073): runs after the fill_20261006 tail. Written to 717 tasks, longer than the expected
-    ~475 budget on purpose (stops at the budget, resumable). No S4 blocks, no draw-5 tasks (those are fill_20261006)."""
+    """7 Oct 2026 fill (D-071/D-073): runs after the fill_20261006 tail. Written to 717 tasks, longer than the expected
+    ~475 budget by design (stops at the budget, resumable). No S4 blocks, no draw-5 tasks (those are fill_20261006)."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
         return [(name, r, d, draw) for r in regions for d in days(a, b) if d not in skip]
     skip25 = set(days("2025-11-03", "2025-11-09") + days("2025-11-20", "2025-11-23"))   # D-060 sub-window days
@@ -337,8 +337,8 @@ def fill_20261007():
 
 
 def fill_20261008():
-    """8 Oct 2026 fill (pull day 11, D-075): draw 7 for the Christmas blocks, all at draw 6. Written to
-    534 tasks, longer than the ~411 budget on purpose (stops at the budget, resumable). No S4, no Easter (draw 6 complete 8 Oct)."""
+    """8 Oct 2026 fill (D-075): draw 7 for the Christmas blocks, all at draw 6. Written to
+    534 tasks, longer than the ~411 budget by design (stops at the budget, resumable). No S4, no Easter (draw 6 complete 8 Oct)."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
         return [(name, r, d, draw) for r in regions for d in days(a, b) if (r, d) not in skip and d not in skip]
     skip25 = set(days("2025-11-03", "2025-11-09") + days("2025-11-20", "2025-11-23"))   # D-060 sub-window days
@@ -364,7 +364,7 @@ def fill_20261008():
 
 
 def fill_20261009():
-    """9 Oct 2026 fill (pull day 12, D-076): runs after the fill_20261008 tail. Draw 7 for the
+    """9 Oct 2026 fill (D-076): runs after the fill_20261008 tail. Draw 7 for the
     blocks fill_20261008 does not cover: Christmas Post30 (180) → Easter (360). 540 tasks, stops at the budget, resumable."""
     def extra(name, a, b, draw, regions=REGIONS):
         return [(name, r, d, draw) for r in regions for d in days(a, b)]
@@ -384,10 +384,10 @@ def fill_20261009():
 
 
 def fill_20261010():
-    """10 Oct 2026 fill (pull day 13, D-078): new posting days first, then repeats. Runs after the fill_20261009 tail.
+    """10 Oct 2026 fill (D-078): new posting days first, then repeats. Runs after the fill_20261009 tail.
     1. Easter Pre60 (60–31 days before Easter, the 30 days before Pre30), never pulled: 2025 + 2026, draw 1 for every cell, then draw 2 (360).
     2. Draw 8 on the S3 primary-contrast blocks: Pre30 (+ RO 17 Dec 2025 draw 9), Black Friday core, baseline (+ RO 27 Sep 2025 draw 9) (357).
-    717 tasks, longer than the ~600 budget on purpose (stops at the budget, resumable). No S4."""
+    717 tasks, longer than the ~600 budget by design (stops at the budget, resumable). No S4."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
         return [(name, r, d, draw) for r in regions for d in days(a, b) if (r, d) not in skip and d not in skip]
     def pre60(draw):   # RO 2026 on Orthodox Easter 12 Apr; 2025 both churches 20 Apr
@@ -409,8 +409,8 @@ def fill_20261010():
     return out
 
 def fill_20261011():
-    """11 Oct 2026 fill (pull day 14): runs after the fill_20261010 tail with the ~130 spare. Easter Pre60 2025 + 2026 (new block, 2 draws so far):
-    draw 3 for every cell (180), then draw 4 (180). 360 tasks, longer than the budget on purpose (stops at the budget, resumable). No S4."""
+    """11 Oct 2026 fill: runs after the fill_20261010 tail with the ~130 spare. Easter Pre60 2025 + 2026 (new block, 2 draws so far):
+    draw 3 for every cell (180), then draw 4 (180). 360 tasks, longer than the budget by design (stops at the budget, resumable). No S4."""
     def pre60(draw):   # same cells as fill_20261010
         return ([("EASTER2026_PRE60", r, d, draw) for r in ("GB", "IT") for d in days("2026-02-04", "2026-03-05")] +
                 [("EASTER2026_PRE60", "RO", d, draw) for d in days("2026-02-11", "2026-03-12")] +
@@ -422,9 +422,9 @@ def fill_20261011():
     return out
 
 def fill_20261012():
-    """12 Oct 2026 fill (pull day 15, D-079 note 11 Oct): runs after the fill_20261011 tail. Draw 9 on the S3 primary-contrast blocks, 2025 first
+    """12 Oct 2026 fill (D-079 note 11 Oct): runs after the fill_20261011 tail. Draw 9 on the S3 primary-contrast blocks, 2025 first
     (Pre30 + RO 17 Dec 2025 draw 10, Black Friday core, baseline + RO 27 Sep 2025 draw 10), then 2024 (replication). Easter Pre60 waits for a D-061 role.
-    357 tasks, longer than the ~240 budget on purpose (stops at the budget, resumable). No S4."""
+    357 tasks, longer than the ~240 budget by design (stops at the budget, resumable). No S4."""
     def extra(name, a, b, draw, skip=()):
         return [(name, r, d, draw) for r in REGIONS for d in days(a, b) if (r, d) not in skip and d not in skip]
     y2025 = (extra("XMAS2025_PRE30_X", "2025-12-02", "2025-12-24", 9, skip={("RO", "20251217")}) + [("XMAS2025_PRE30_X", "RO", "20251217", 10)] +
@@ -440,9 +440,9 @@ def fill_20261012():
 
 
 def fill_20261013():
-    """13 Oct 2026 fill (pull day 16): runs after the fill_20261012 tail. Draw 8 on the D-061 secondary family, all at draw 7:
+    """13 Oct 2026 fill: runs after the fill_20261012 tail. Draw 8 on the D-061 secondary family, all at draw 7:
     1. Christmas Pre60 outside the sub-windows (111) + sub-window days (66), 2. Christmas Post30 (180), 3. Easter Pre30/Post30 (360; RO 2026 Orthodox).
-    717 tasks, longer than the ~340 budget on purpose (stops at the budget, resumable). No S4, no Easter Pre60 (no D-061 role yet)."""
+    717 tasks, longer than the ~340 budget by design (stops at the budget, resumable). No S4, no Easter Pre60 (no D-061 role yet)."""
     def extra(name, a, b, draw, regions=REGIONS, skip=()):
         return [(name, r, d, draw) for r in regions for d in days(a, b) if d not in skip]
     skip25 = set(days("2025-11-03", "2025-11-09") + days("2025-11-20", "2025-11-23"))   # D-060 sub-window days
@@ -462,9 +462,9 @@ def fill_20261013():
     return out
 
 def fill_20261014():
-    """14 Oct 2026 fill (pull day 17): runs after the fill_20261013 tail with the ~60 spare. Draw 9 on the D-061 secondary family,
+    """14 Oct 2026 fill: runs after the fill_20261013 tail with the ~60 spare. Draw 9 on the D-061 secondary family,
     same cells as fill_20261013 (Christmas Pre60 + sub-windows 177, Post30 180, Easter Pre30/Post30 360). Primary draw 10 waits for T-38 (D-081).
-    717 tasks, longer than the budget on purpose (stops at the budget, resumable). No S4, no Easter Pre60."""
+    717 tasks, longer than the budget by design (stops at the budget, resumable). No S4, no Easter Pre60."""
     rng, out, plan = random.Random(20261014), [], [(b, r, d, 9) for b, r, d, _ in fill_20261013()]
     for g in (plan[:177], plan[177:357], plan[357:]):
         rng.shuffle(g)

@@ -1,5 +1,5 @@
 """S6 labelling progress (T-48). Prints counts only - never which language was chosen (no label distribution
-before the language method is frozen, ANALYSIS_SCENARIOS v3). Prints counts only.
+before the language method is frozen). Prints counts only.
 Run: python3 s6_progress.py <path to restricted_data/derived/s6/labelling_tracker.csv>
 """
 import sys

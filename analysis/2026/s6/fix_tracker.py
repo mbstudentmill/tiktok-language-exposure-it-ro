@@ -8,7 +8,7 @@ What it does:
   - lower-cases codes, maps full language names to codes, clears other_language where label is not 'other'
   - moves the current tracker to backups/ (timestamped), then writes the clean file as labelling_tracker.csv; never deletes
   - --private-unavailable: sets watched_video = unavailable where the notes say private/removed/deleted/unavailable
-  - lists row IDs (no row text) to re-check against LABELLING_GUIDE.md
+  - lists row IDs (no row text) to re-check against the label codes
 """
 import csv
 import os

@@ -10,7 +10,7 @@ in the probe run named in PROBE_REPORT. The script recomputes that set and STOPS
 differs from the probe report. Videos in windows the probe did not test are kept.
 
 What is kept (compliance record):
-  open zone   docs/compliance/deletion_<RUN_ID>.md   counts per window x region, per file, SHA-256
+  project     docs/compliance/deletion_<RUN_ID>.md   counts per window x region, per file, SHA-256
                                                        before/after, method, terms reference. No IDs.
   restricted  restricted_data/deletions/deleted_ids_hmac_<RUN_ID>.csv   HMAC-SHA256 of each deleted ID
               + window, region, date, evidence run. No captions, usernames or engagement counts.
@@ -43,7 +43,7 @@ PILOT_RAW = os.path.join(RESTRICTED, "raw/2025_pilot")
 RAW_2026 = os.path.join(RESTRICTED, "raw/2026")
 DELETIONS = os.path.join(RESTRICTED, "deletions")
 PROBE_REPORT = os.getenv("PROBE_REPORT", "/app/logs/api_probe_report.json")
-COMPLIANCE = "/app/compliance"                     # docs/compliance/ (open zone)
+COMPLIANCE = "/app/compliance"                     # docs/compliance/
 RUN_ID = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 WINDOWS = {w["name"] for w in TIME_WINDOWS}
 ID_COLS = ("id", "video_id")
@@ -208,7 +208,7 @@ def main():
     os.makedirs(COMPLIANCE, exist_ok=True)
     lines = [f"# Deletion of unavailable videos – {RUN_ID}", "",
              "TikTok Research API Terms (updated 22 Jan 2026): records of videos no longer available must be",
-             "deleted, including copies and derived datasets (see `docs/tiktok_api/`, D-030, D-043).", "",
+             "deleted, including copies and derived datasets (D-030, D-043).", "",
              f"- **Videos deleted:** {len(ids)}",
              "- **Evidence:** not returned when looked up by `video_id` in their own window "
              "(the probe run in PROBE_REPORT).",

@@ -8,7 +8,7 @@ Targets in TARGETS (450); a stratum smaller than its target is taken whole. Seed
 
 Writes (row level, restricted):  /derived/labelling_tracker.csv  (blind: no market, no predicted label, no engagement)
                                  /derived/sample_design.csv      (label_id -> id, stratum, weight; do not open while labelling)
-Writes (aggregate, open zone):   /out/s6_sample_<UTC>.md         (n sampled per stratum and target only)
+Writes (aggregate):     /out/s6_sample_<UTC>.md         (n sampled per stratum and target only)
 Refuses to overwrite an existing tracker (labels would be lost).
 """
 import glob

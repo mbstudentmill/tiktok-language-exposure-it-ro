@@ -310,7 +310,7 @@ def gate_table(data, oof):
     """Per market x label: weighted recall and precision with bootstrap CI, true-class n and Kish effective n."""
     lines = ["", "## Gate table (selected model; weighted; 95% CI by within-stratum bootstrap)", "",
              f"Cells with fewer than {MIN_N} hand-labelled true-class rows are marked 'not estimable'. "
-             "Gate: recall >= 0.80 (ANALYSIS_SCENARIOS v3).", "",
+             "Gate: recall >= 0.80 (analysis plan).", "",
              "| Market | Label | n true | Kish n_eff | Recall (95% CI) | Precision (95% CI) | Gate |", "|---|---|---|---|---|---|---|"]
     for mk in ("IT", "RO", "GB"):
         d = (data.market == mk).values

@@ -4,7 +4,7 @@ Reads panel/registry.csv and daily/run_*/{tracking,discovery}.csv (columns id, c
 view_count only - never captions or usernames) and writes counts per posting day x market. No engagement value
 is printed or joined with language; view_count is only checked for being present.
 
-Rules (ANALYSIS_SCENARIOS v3):
+Rules (analysis plan):
   bracket at age X  = a measurement at age <= X days and the next one > X days, at most 72 h apart
   cell eligible (B) = cell found by the run on d + (X - 1) and >= 50% of its in-time videos have a bracket
                       (videos first seen after d + (X - 1) = late top-ups, excluded and counted, R4)

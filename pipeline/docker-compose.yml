@@ -137,7 +137,7 @@ services:
     cap_drop:
       - ALL
 
-  snapshot:  # T-34 one-off random snapshots with spare quota - run manually, AFTER the daily pull (D-056)
+  snapshot:  # T-34 one-off random snapshots with the remaining daily quota - run manually, AFTER the daily pull (D-056)
     image: tiktok-extractor-2026
     profiles: ["snapshot"]
     command: ["python", "snapshot_pull.py"]
