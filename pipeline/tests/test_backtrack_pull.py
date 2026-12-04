@@ -45,7 +45,8 @@ def run(tmp, api, **env):
     dp.requests.post = api; dp.time.sleep = lambda s: None; dp.log.handlers.clear()
     import backtrack_pull as bt; bt = importlib.reload(bt)
     bt.load_vault_secrets = lambda: ("k", "s")
-    code = bt.main(); return bt, code, json.load(open(bt.SUMMARY))
+    code = bt.main()   # a refused run (exit 4) writes no summary
+    return bt, code, (json.load(open(bt.SUMMARY)) if os.path.exists(bt.SUMMARY) else {})
 
 C = []
 tmp = tempfile.mkdtemp(); setup(tmp, used_today=115)
